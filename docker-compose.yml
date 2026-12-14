@@ -3,6 +3,8 @@
 # - No container_name / custom network: Coolify names containers itself.
 # - Database credentials come from Coolify variables (POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB).
 # - Prisma Studio removed (it exposes the whole database).
+# - No DATABASE_URL in build args: Coolify merges build args into the runtime
+#   environment, and the build arg would overwrite the real DATABASE_URL below.
 
 volumes:
   database-data:
@@ -45,8 +47,6 @@ services:
         CALCOM_TELEMETRY_DISABLED: ${CALCOM_TELEMETRY_DISABLED:-1}
         NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
         CALENDSO_ENCRYPTION_KEY: ${CALENDSO_ENCRYPTION_KEY}
-        DATABASE_URL: ${DATABASE_URL}
-        DATABASE_DIRECT_URL: ${DATABASE_URL}
         CSP_POLICY: ${CSP_POLICY}
     restart: always
     expose:
@@ -64,9 +64,6 @@ services:
     build:
       context: .
       dockerfile: apps/api/v2/Dockerfile
-      args:
-        DATABASE_URL: ${DATABASE_URL}
-        DATABASE_DIRECT_URL: ${DATABASE_URL}
     restart: always
     expose:
       - "5555"
